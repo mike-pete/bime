@@ -1,7 +1,7 @@
 import superjson from 'superjson'
 import { z } from 'zod'
-import type { MessageListenerWithCleanup, MessageSender } from '../types'
-import SentMessageStore from './SentMessageStore'
+import type { MessageListenerWithCleanup, MessageSender } from '../types.js'
+import SentMessageStore from './SentMessageStore.js'
 
 type MessageResponse<RemoteModel> = {
   [K in keyof RemoteModel]: RemoteModel[K] extends (...args: infer A) => infer R

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
-import SentMessageStore from './SentMessageStore'
+import SentMessageStore from './SentMessageStore.js'
 
 describe('SentMessageStore', () => {
   let store: SentMessageStore

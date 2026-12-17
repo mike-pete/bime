@@ -5,8 +5,8 @@
  * Variables are intentionally unused — they exist to assert return types.
  */
 
-import { invoke, listen } from "./bime"
-import type { MessageListenerWithCleanup, MessageSender } from "./types"
+import { invoke, listen } from "./bime.js"
+import type { MessageListenerWithCleanup, MessageSender } from "./types.js"
 
 const listener: MessageListenerWithCleanup = (handler) => () => {}
 const sender: MessageSender = () => {}

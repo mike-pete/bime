@@ -6,16 +6,28 @@ on:
   push:
     branches: [main]
 
+# Pin Bun: it builds dist/, and an unpinned upgrade (1.3.11) silently shipped
+# an empty bundle as 2.15.5-2.15.20. Bump deliberately; test:package guards it.
+env:
+  BUN_VERSION: 1.4.5
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
       - run: bun install --frozen-lockfile
       - run: bun run lint
       - run: bun run typecheck
       - run: bun test
+      - run: bun run build
+      - run: bun run test:package
 
   publish:
     needs: test
@@ -28,8 +40,14 @@ jobs:
         with:
           token: ${{ secrets.PAT }}
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
       - run: bun install --frozen-lockfile
       - run: bun run build
+      - run: bun run test:package
       - name: Bump patch version
         run: |
           git config user.name "github-actions[bot]"

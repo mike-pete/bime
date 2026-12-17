@@ -1,6 +1,6 @@
 import superjson from 'superjson'
 import { z } from 'zod'
-import type { MessageListenerWithCleanup, MessageSender } from '../types'
+import type { MessageListenerWithCleanup, MessageSender } from '../types.js'
 
 const invocationMessageSchema = z.object({
   id: z.string().min(1),
