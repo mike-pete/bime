@@ -8,7 +8,6 @@
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
-  existsSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -129,34 +128,9 @@ function checkDependencyBundling() {
     new RegExp(`require\\(${quoted(dep)}`).test(cjs)
 
   if (!imports('superjson')) throw new Error('ESM should import superjson')
-  if (!imports('zod/v4')) throw new Error('ESM should import zod/v4')
-  if (!requires('zod/v4')) throw new Error('CJS should require zod/v4')
+  if (!imports('zod')) throw new Error('ESM should import zod')
+  if (!requires('zod')) throw new Error('CJS should require zod')
   if (requires('superjson')) throw new Error('CJS should bundle superjson')
-}
-
-// bime accepts zod ^3.25 || ^4 (it imports the `zod/v4` subpath both ship).
-// The install above resolves zod 4; this re-runs the round trips on 3.25.
-function checkZod3() {
-  run('npm', [
-    'install',
-    '--no-audit',
-    '--no-fund',
-    '--no-package-lock',
-    '--ignore-scripts',
-    'zod@~3.25.0',
-  ])
-  const zod = JSON.parse(
-    readFileSync(join(dir, 'node_modules', 'zod', 'package.json'), 'utf8'),
-  ) as { version: string }
-  if (!zod.version.startsWith('3.25.')) {
-    throw new Error(`expected zod 3.25.x, got ${zod.version}`)
-  }
-  const bimeDir = join(dir, 'node_modules', '@mike.pete', 'bime')
-  if (existsSync(join(bimeDir, 'node_modules', 'zod'))) {
-    throw new Error('bime installed its own zod instead of using 3.25.x')
-  }
-  run('node', ['esm.mjs'])
-  run('node', ['cjs.cjs'])
 }
 
 const checks: [string, () => void][] = [
@@ -171,8 +145,6 @@ const checks: [string, () => void][] = [
     'types resolve (moduleResolution: nodenext)',
     () => run('node', [tsc, '-p', 'tsconfig.nodenext.json']),
   ],
-  // Last: it changes the installed zod.
-  ['import and require with zod 3.25', checkZod3],
 ]
 
 try {
