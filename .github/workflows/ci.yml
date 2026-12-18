@@ -5,6 +5,15 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # Releases are manual: Actions > CI > Run workflow (on main), or
+  #   gh workflow run ci.yml -R mike-pete/bime -f bump=patch
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
 
 # Pin Bun: it builds dist/, and an unpinned upgrade (1.3.11) silently shipped
 # an empty bundle as 2.15.5-2.15.20. Bump deliberately; test:package guards it.
@@ -31,8 +40,9 @@ jobs:
 
   publish:
     needs: test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    concurrency: publish
     permissions:
       contents: write
     steps:
@@ -48,11 +58,13 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: bun run test:package
-      - name: Bump patch version
+      - name: Bump version
+        env:
+          BUMP: ${{ inputs.bump }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          npm version patch -m "v%s [skip ci]"
+          npm version "$BUMP" -m "v%s [skip ci]"
           git push --follow-tags
       - run: |
           echo "//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}" > ~/.npmrc
