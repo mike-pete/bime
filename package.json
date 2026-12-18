@@ -19,8 +19,8 @@
     "!**/tests/**"
   ],
   "scripts": {
-    "dev": "bun build ./src/bime.ts --outdir ./dist --entry-naming [name].js --sourcemap=external --watch",
-    "build": "rm -rf dist && bun build ./src/bime.ts --outdir ./dist --entry-naming [name].js --sourcemap=external && bun build ./src/bime.ts --outdir ./dist --entry-naming [name].cjs --format cjs --sourcemap=external && tsc --emitDeclarationOnly --project tsconfig.build.json",
+    "dev": "bun build ./src/bime.ts --outdir ./dist --entry-naming [name].js --packages external --sourcemap=external --watch",
+    "build": "rm -rf dist && bun build ./src/bime.ts --outdir ./dist --entry-naming [name].js --packages external --sourcemap=external && bun build ./src/bime.ts --outdir ./dist --entry-naming [name].cjs --format cjs --external zod --external \"zod/*\" --sourcemap=external && tsc --emitDeclarationOnly --project tsconfig.build.json",
     "prepublishOnly": "bun run build && bun run test:package",
     "lint": "biome check src",
     "lint:fix": "biome check --write src",
@@ -47,6 +47,6 @@
   },
   "dependencies": {
     "superjson": "^2.2.2",
-    "zod": "^3.24.3"
+    "zod": "^3.25.0 || ^4.0.0"
   }
 }

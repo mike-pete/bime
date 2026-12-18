@@ -1,5 +1,5 @@
 import superjson from 'superjson'
-import { z } from 'zod'
+import { z } from 'zod/v4'
 import type { MessageListenerWithCleanup, MessageSender } from '../types.js'
 import SentMessageStore from './SentMessageStore.js'
 
