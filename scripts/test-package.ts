@@ -40,7 +40,14 @@ function write(name: string, contents: string) {
   writeFileSync(join(dir, name), contents)
 }
 
+// A promise that never settles doesn't keep Node alive, so without the
+// deadline a dropped response would exit 0 before the assertions run.
 const runtimeCheck = `
+const deadline = setTimeout(() => {
+  console.error('round trip did not complete within 5s')
+  process.exit(1)
+}, 5000)
+
 ;(async () => {
   assert.equal(typeof bime.invoke, 'function', 'invoke is exported')
   assert.equal(typeof bime.listen, 'function', 'listen is exported')
@@ -66,6 +73,7 @@ const runtimeCheck = `
 
   api.cleanup()
   server.cleanup()
+  clearTimeout(deadline)
 })().catch((error) => {
   console.error(error)
   process.exit(1)
