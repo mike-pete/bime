@@ -1,2 +1,4 @@
 node_modules
 dist
+# bun.lock is the lockfile
+package-lock.json
