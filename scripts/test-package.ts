@@ -6,7 +6,13 @@
  * The unit tests import `src/`, so they can't catch a broken `dist/`. This can.
  */
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -109,7 +115,26 @@ function tsconfig(file: string, module: string, moduleResolution: string) {
   })
 }
 
+// Dependencies stay external so consumers' bundlers can dedupe them. The one
+// exception is superjson in the CJS build: superjson is ESM-only, and
+// require() of ESM fails on Node versions before 20.19 and 22.12.
+function checkDependencyBundling() {
+  const dist = join(dir, 'node_modules', '@mike.pete', 'bime', 'dist')
+  const esm = readFileSync(join(dist, 'bime.js'), 'utf8')
+  const cjs = readFileSync(join(dist, 'bime.cjs'), 'utf8')
+  const quoted = (dep: string) => `\\s*["']${dep}["']`
+  const imports = (dep: string) => new RegExp(`from${quoted(dep)}`).test(esm)
+  const requires = (dep: string) =>
+    new RegExp(`require\\(${quoted(dep)}`).test(cjs)
+
+  if (!imports('superjson')) throw new Error('ESM should import superjson')
+  if (!imports('zod')) throw new Error('ESM should import zod')
+  if (!requires('zod')) throw new Error('CJS should require zod')
+  if (requires('superjson')) throw new Error('CJS should bundle superjson')
+}
+
 const checks: [string, () => void][] = [
+  ['deps are external, except superjson in CJS', checkDependencyBundling],
   ['import from Node (ESM)', () => run('node', ['esm.mjs'])],
   ['require from Node (CJS)', () => run('node', ['cjs.cjs'])],
   [
