@@ -18,15 +18,15 @@
     "!**/*.spec.*",
     "!**/tests/**"
   ],
-  "sideEffects": false,
   "scripts": {
-    "dev": "bun build ./src/bime.ts --watch",
-    "build": "bun build ./src/bime.ts --outdir ./dist --entry-naming [name].js --sourcemap=external && bun build ./src/bime.ts --outdir ./dist --entry-naming [name].cjs --format cjs --sourcemap=external && tsc --emitDeclarationOnly --project tsconfig.build.json",
-    "prepublishOnly": "bun run build",
+    "dev": "bun build ./src/bime.ts --outdir ./dist --entry-naming [name].js --sourcemap=external --watch",
+    "build": "rm -rf dist && bun build ./src/bime.ts --outdir ./dist --entry-naming [name].js --sourcemap=external && bun build ./src/bime.ts --outdir ./dist --entry-naming [name].cjs --format cjs --sourcemap=external && tsc --emitDeclarationOnly --project tsconfig.build.json",
+    "prepublishOnly": "bun run build && bun run test:package",
     "lint": "biome check src",
     "lint:fix": "biome check --write src",
     "typecheck": "tsc --noEmit",
-    "test": "bun test"
+    "test": "bun test",
+    "test:package": "bun scripts/test-package.ts"
   },
   "repository": {
     "type": "git",

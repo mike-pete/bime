@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import createExposedPromise from './createExposedPromise'
+import createExposedPromise from './createExposedPromise.js'
 
 test('should resolve with a value', async () => {
   const { promise, resolve } = createExposedPromise<string>()

@@ -1,7 +1,7 @@
 import createExposedPromise, {
   type RejectType,
   type ResolveType,
-} from '../utils/createExposedPromise'
+} from '../utils/createExposedPromise.js'
 
 type ExposedMessagePromise = {
   promise: Promise<unknown>

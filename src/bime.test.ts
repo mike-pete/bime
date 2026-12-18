@@ -1,6 +1,6 @@
 import { expect, jest, test } from 'bun:test'
 import { EventEmitter } from 'node:events'
-import { invoke as bimeInvoke, listen as bimeListen } from './bime'
+import { invoke as bimeInvoke, listen as bimeListen } from './bime.js'
 
 function createTransport() {
   const id = crypto.randomUUID()
